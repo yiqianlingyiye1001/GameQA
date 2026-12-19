@@ -1,0 +1,2 @@
+### GameQA platform
+2026.11.20
