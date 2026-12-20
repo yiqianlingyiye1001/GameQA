@@ -1,6 +1,6 @@
 """会话整合：把 sender + receiver + rtt 绑成一个连接（M0.4）。"""
 from .config import DEFAULT_RUDP_CONFIG
-from .packet import Packet, TYPE_DATA
+from .packet import Packet, TYPE_DATA, TYPE_FIN, make_fin
 from .sender import Sender
 from .receiver import Receiver
 from .rtt import RttEstimator
@@ -26,6 +26,11 @@ class Connection:
         self.peer = peer
         self.on_message = on_message  # 新增：收到完整业务消息时的回调
 
+        self.on_close = None
+        self.last_active = channel.now()
+
+
+
         channel.attach(self.name, self._on_data)
 
         self.sender = Sender(channel, name, peer, config=self.config)
@@ -37,11 +42,16 @@ class Connection:
         self.closed = False
 
     def _on_data(self, data: bytes):
+        self.last_active = self.channel.now()  # 每次收到包都刷新
         pkt = Packet.decode(data)
         if pkt.type == TYPE_DATA:
-            self.receiver.receive(data)     # DATA → 接收端（去重/重排/投递）
+            self.receiver.receive(data) # DATA → 接收端（去重/重排/投递）
+        elif pkt.type == TYPE_FIN:  # ← 新增：处理 FIN
+            if self.on_close is not None:
+                self.on_close(self)
         else:
-            self.sender.receive(pkt)        # ACK → 发送端（释放缓冲/采 RTT）
+            self.sender.receive(pkt)  # ACK 等， # ACK → 发送端（释放缓冲/采 RTT）
+
 
     def send(self, data: bytes):
         """可靠发送：把字节交给 sender（入缓冲 + 发包），并立即驱动一次。"""
@@ -69,4 +79,9 @@ class Connection:
             self._incoming.append(payload)  # 客户端：排队等 recv
 
     def close(self):
+        """主动关闭：发一个 FIN 给对端。"""
+        if self.closed:
+            return
         self.closed = True
+        # 注意：FIN 是控制包，直接发，不走 sender 的可靠缓冲
+        self.channel.send(make_fin().encode(), self.name, self.peer)

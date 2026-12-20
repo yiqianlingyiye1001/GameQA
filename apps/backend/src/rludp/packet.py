@@ -71,3 +71,7 @@ def make_ack(packet_number: int) -> Packet:
 
 def make_ping(packet_number: int = 0) -> Packet:
     return Packet(type=TYPE_PING, packet_number=packet_number)
+
+def make_fin(packet_number: int = 0) -> Packet:
+    """FIN 包：通知对端本端要关闭连接。"""
+    return Packet(type=TYPE_FIN, packet_number=packet_number)

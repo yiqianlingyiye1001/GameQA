@@ -11,4 +11,6 @@ async def main():
 
 
 if __name__ == "__main__":
+    print("===== server start =====")
+
     asyncio.run(main())

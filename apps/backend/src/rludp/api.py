@@ -1,12 +1,13 @@
 """对外高层 API：可靠 UDP 服务端与客户端（接入真实 asyncio）。"""
 import asyncio
+import time
 
 from .config import DEFAULT_RUDP_CONFIG
 from .connection import Connection
 from .transport import UdpChannel
 
 TICK_INTERVAL = 0.02     # 20ms：重传检查周期（远小于 RTO）
-
+IDLE_TIMEOUT_MS = 5000   # 5 秒无包则清理（可调
 
 # ============ 服务端 ============
 class ReliableUdpServer:
@@ -55,6 +56,7 @@ class ReliableUdpServer:
             conn = Connection(channel, "server", "client",
                               config=self.config,
                               on_message=lambda p: self._dispatch(conn, p))
+            conn.on_close = lambda c: self._remove_conn(addr)  # ← 新增
             self._conns[addr] = conn
         conn.channel.deliver(data)
 
@@ -72,13 +74,22 @@ class ReliableUdpServer:
     async def _tick_loop(self):
         try:
             while True:
-                for conn in list(self._conns.values()):
-                    conn.sender.tick()                 # 每个会话都检查重传
+                now = time.monotonic() * 1000.0
+                for addr, conn in list(self._conns.items()):
+                    conn.sender.tick()
+                    # 空闲超时兜底（客户端异常退出没发 FIN 时）
+                    if now - conn.last_active > IDLE_TIMEOUT_MS:
+                        self._remove_conn(addr)
                 #     防止网络抖动
                 await asyncio.sleep(TICK_INTERVAL)
         except asyncio.CancelledError:
             pass
 
+    def _remove_conn(self, addr):
+        """清理连接（FIN 或超时触发）。"""
+        if addr in self._conns:
+            del self._conns[addr]
+            print(f"[server] 连接已关闭: {addr}")
 
 # ============ 客户端 ============
 class ReliableChannel:
@@ -133,6 +144,8 @@ class ReliableChannel:
 
     def close(self) -> None:
         self._closed = True
+        if self._conn is not None:
+            self._conn.close()  # ← 新增：发 FIN
         if self._tick_task:
             self._tick_task.cancel()
         if self._transport:

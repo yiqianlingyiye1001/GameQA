@@ -22,6 +22,7 @@ class Receiver:
 
         if pn < self.next_expected:
             self.dup_dropped += 1            # ① 去重
+            print(f"[server] dup drop pn={pn} expected={self.next_expected}")  # 临时加
         elif pn > self.next_expected:
             self.buffer[pn] = pkt.payload    # ② 乱序缓存
         else:
