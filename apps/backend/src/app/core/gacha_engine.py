@@ -35,10 +35,10 @@ class Pool:
     pool_type: str            # character / weapon / standard
 
     # 5★：基础 0.6% = 60，软保底从第 74 抽起每抽 +6% = +600
-    base5_weight: int = 60
+    base5_weight: int = 0
     soft_pity_start: int = 74
-    soft_pity_step: int = 600
-    hard_pity5: int = 90
+    soft_pity_step: int = 0
+    hard_pity5: int = 90000
 
     # 4★：基础 5.1% = 510，第 10 抽硬保底
     base4_weight: int = 510

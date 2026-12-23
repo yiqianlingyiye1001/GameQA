@@ -1,0 +1,19 @@
+# ===== GameQA 后端 =====
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+sqlalchemy==2.1.10
+pymysql==1.2.4
+pyjwt==2.15.1
+passlib[bcrypt]==1.9.6
+bcrypt==5.1.0
+python-dotenv==1.2.4
+
+# ===== test_genshen 测试框架 =====
+requests==2.34.2
+pytest==9.2.0
+allure-pytest==2.16.2
+pytest-xdist==3.8.0
+pytest-rerunfailures==16.7
+pytest-timeout==2.4.0
+jsonschema==4.21.1
+PyYAML==6.0.4

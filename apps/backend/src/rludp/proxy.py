@@ -101,7 +101,7 @@ class FaultyProxy:
 async def main():
     # 单独验证重复包：dup_rate=1.0 表示每个包都重复一份
     proxy = FaultyProxy(client_port=9001, server_addr=("127.0.0.1", 9000),
-                        dup_rate=0.0, delay_ms=1500, seed=42)
+                        dup_rate=0.2, delay_ms=0, seed=42)
     await proxy.start()
 
 

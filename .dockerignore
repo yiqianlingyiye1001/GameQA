@@ -1,0 +1,16 @@
+.git
+.gitignore
+**/node_modules
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/dist
+**/*.pyc
+**/temps
+**/report
+**/logs
+.idea
+.vscode
+deploy/.env
+.env
+**/.env

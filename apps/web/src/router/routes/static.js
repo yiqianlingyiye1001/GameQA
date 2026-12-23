@@ -37,6 +37,18 @@ const staticRoutes = [
     component: () => import('@/views/NotFound.vue'),
     meta: { title: '页面不存在' },
   },
+    {
+    path: '/test',
+    name: 'Test',
+    component: () => import('@/views/Test.vue'),
+    meta: { title: '测试' },
+  },
+   {
+    path: '/gacha',
+    name: 'Gacha',
+    component: () => import('@/views/Gacha.vue'),
+    meta: { title: '命运纠缠' },
+  },
 ]
 
 export default staticRoutes
