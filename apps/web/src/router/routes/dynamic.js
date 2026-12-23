@@ -11,11 +11,6 @@ const dynamicRoutes = [
         name: 'AdminHome',
         component: () => import('@/views/admin/home_admin.vue'),
       },
-      {
-        path: 'adminBlog',
-        name: 'AdminBlog',
-        component: () => import('@/views/admin/blog_admin.vue'),
-      },
     ],
   },
 ]

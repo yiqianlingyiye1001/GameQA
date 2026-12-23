@@ -1,6 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useUserStore } from '@/stores/user'
+// @ts-expect-error 用户 Store 由 JavaScript 模块提供，项目未包含其声明文件
+import { useUserStore } from '../stores/user'
+// @ts-expect-error 静态路由由 JavaScript 模块提供，项目未包含其声明文件
 import staticRoutes from './routes/static'
+// @ts-expect-error 动态路由由 JavaScript 模块提供，项目未包含其声明文件
 import dynamicRoutes from './routes/dynamic'
 
 const routes = [
