@@ -190,8 +190,8 @@
 }
 
 .v-card {
+    flex: 0 0 100%;
     height: 80vh;
-    width: 100%;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -243,11 +243,6 @@
 
 
 
-
-
-
-
-
 /* ================san========================== */
 .section3 {
     background-color: rgba(0, 0, 0, 0.4);
@@ -290,7 +285,7 @@
 
 .h-card {
     height: 100%;
-    width: 100%;
+    flex: 0 0 100%;      /* 替代 width:100% + flex-shrink:0 */
 
     flex-shrink: 0;
     display: flex;

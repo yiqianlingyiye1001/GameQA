@@ -76,6 +76,13 @@ onUnmounted(() => {
 </script>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;   /* 已有 html 的 overflow-x，这里再补 body */
+}
 /* 全局（非 scoped）：body 背景与字体 */
 body {
   margin: 0;
@@ -163,8 +170,9 @@ html {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: auto;
-  height: auto;
+  width: 100%;          /* 固定 100%，不随内容变宽 */
+  max-width: 100%;      /* 不超视口 */
+  overflow-x: hidden;   /* 兜底：内部溢出不撑出横向滚动 */
   min-height: 60vh;
 }
 .back-top {
