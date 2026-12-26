@@ -3,9 +3,10 @@ from pydantic import BaseModel, Field
 
 
 class RegisterRequest(BaseModel):
-    username: str = Field(..., min_length=3, max_length=10)
+    username: str = Field(..., min_length=3, max_length=30)
     password: str = Field(..., min_length=6, max_length=72)  # bcrypt 72 上限
     nickname: str | None = None
+    invite_code: str | None = None
 
 
 class LoginRequest(BaseModel):

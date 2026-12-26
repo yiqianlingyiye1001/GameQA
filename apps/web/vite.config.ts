@@ -20,7 +20,7 @@ export default defineConfig({
     // port: 3001,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:8001',
         changeOrigin: true,
       },
       // '/api/user': { target: 'http://localhost:4000' },

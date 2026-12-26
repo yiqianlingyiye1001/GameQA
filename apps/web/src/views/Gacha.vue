@@ -3,19 +3,13 @@
     <h1>命运纠缠</h1>
 
     <!-- 未登录：登录/注册 -->
-    <div v-if="!loggedIn" class="auth-box">
-      <input v-model="username" placeholder="用户名" />
-      <input v-model="password" type="password" placeholder="密码" @keyup.enter="doLogin" />
-      <div class="btn-row">
-        <button @click="doLogin">登录</button>
-        <button @click="doRegister">注册</button>
-      </div>
-      <p v-if="msg" class="msg">{{ msg }}</p>
+     <div v-if="!loggedIn" class="auth-box">
+      <p>请先登录后再抽卡</p>
+      <router-link to="/login" class="go-login">去登录</router-link>
     </div>
 
     <!-- 已登录：抽卡 -->
     <div v-else class="draw-box">
-      <p class="welcome">欢迎，{{ username }} <button @click="doLogout">退出</button></p>
 
       <!-- 卡池选择 -->
       <div class="pool-row">
@@ -54,37 +48,17 @@
 
 <script setup>
 import { ref } from 'vue'
-import { draw, login, register } from '@/api/modules/gacha'
-import { getToken, setToken, clearToken } from '@/utils/jwtAuth'
+import { useRouter } from 'vue-router'
+import { draw,  } from '@/api/modules/gacha'
+import { getToken, clearToken } from '@/utils/jwtAuth'
 
-const username = ref('')
-const password = ref('')
+const router = useRouter()
 const poolId = ref('character')
 const msg = ref('')
 const result = ref(null)
 const loggedIn = ref(!!getToken())
 const drawing = ref(false)
 
-async function doLogin() {
-  try {
-    const data = await login(username.value, password.value)
-    setToken(data.token)
-    loggedIn.value = true
-    msg.value = ''
-  } catch (e) {
-    msg.value = e.response?.data?.detail || '登录失败'
-  }
-}
-
-async function doRegister() {
-  try {
-    await register(username.value, password.value)
-    msg.value = '注册成功，正在登录...'
-    await doLogin()
-  } catch (e) {
-    msg.value = e.response?.data?.detail || '注册失败'
-  }
-}
 
 async function doDraw(times) {
   drawing.value = true
@@ -102,8 +76,7 @@ function doLogout() {
   clearToken()
   loggedIn.value = false
   result.value = null
-  username.value = ''
-  password.value = ''
+  router.push('/login')
 }
 </script>
 

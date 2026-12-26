@@ -39,10 +39,11 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useUserStore } from '@/stores/index'
 // import { isPhone, isCode } from '@/utils/validate'
 
-const userStore = useUserStore()
+import { login } from '@/api/modules/gacha'
+import { setToken } from '@/utils/jwtAuth'
+
 const router = useRouter()
 const route = useRoute()
 
@@ -133,10 +134,11 @@ async function onPwdLogin() {
   }
   loading.value = true
   try {
-    await userStore.login(pwd.username.trim(), pwd.password)
+    const data = await login(pwd.username.trim(), pwd.password)
+    setToken(data.token)                       // 存到 gqa_token
     router.replace(route.query.redirect || '/')
   } catch (e) {
-    alert(e.message || '登录失败')
+    alert(e.response?.data?.detail || e.message || '登录失败')
   } finally {
     loading.value = false
   }

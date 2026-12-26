@@ -2,84 +2,52 @@
   <div class="register-main">
     <div class="register-card">
       <h1>加入一千零一夜</h1>
-      <p class="sub">用手机号注册，验证码即为初始密码</p>
+      <p class="sub">设置用户名密码，填写推荐码可成为管理员</p>
       <form class="register-form" @submit.prevent="onRegister">
-        <label for="phone">手机号</label>
-        <input id="phone" v-model="phone" type="tel" placeholder="156********" />
-        <label for="code">验证码</label>
-        <div class="code-row">
-          <input id="code" v-model="code" placeholder="收到的验证码" />
-          <button type="button" :disabled="countdown > 0" @click="sendCode">
-            {{ countdown > 0 ? `${countdown}s` : '获取验证码' }}
-          </button>
-        </div>
-        <button type="submit" :disabled="loading">注册并登录</button>
+        <label for="username">用户名</label>
+        <input id="username" v-model="username" type="text" placeholder="3-30个字符" required />
+
+        <label for="password">密码</label>
+        <input id="password" v-model="password" type="password" placeholder="至少6位" required />
+
+        <label for="invite">推荐码（可选）</label>
+        <input id="invite" v-model="inviteCode" type="text" placeholder="没有可留空" />
+
+        <button type="submit" :disabled="loading">注册</button>
       </form>
       <router-link to="/login" class="to-login">已有账号？去登录</router-link>
     </div>
   </div>
 </template>
 <script setup>
-import { ref, onUnmounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/index'
-import { isPhone, isCode } from '@/utils/validate'
+import { register } from '@/api/modules/gacha'
 
-const userStore = useUserStore()
 const router = useRouter()
-
-const phone = ref('')
-const code = ref('')
+const username = ref('')
+const password = ref('')
+const inviteCode = ref('')
 const loading = ref(false)
-const countdown = ref(0)
-let timer = null
-
-async function sendCode() {
-  if (!isPhone(phone.value)) {
-    alert('请输入正确的手机号')
-    return
-  }
-  try {
-    // 后端会建号并返回初始验证码
-    const res = await userStore.sendSms(phone.value)
-    if (res?.code) alert(`验证码已发送：${res.code}`)
-    startCountdown()
-  } catch (e) {
-    alert(e.message || '发送失败')
-  }
-}
 
 async function onRegister() {
-  if (!isPhone(phone.value)) {
-    alert('请输入正确的手机号')
-    return
-  }
-  if (!isCode(code.value)) {
-    alert('请输入正确的验证码')
+  if (!username.value.trim() || password.value.length < 6) {
+    alert('请输入用户名和至少6位密码')
     return
   }
   loading.value = true
   try {
-    // 获取验证码时已建号，密码即验证码；直接用 手机号+验证码 登录
-    await userStore.login(phone.value, code.value)
-    router.replace('/')
+    // 推荐码为空时传 undefined，后端按 None 处理
+    const code = inviteCode.value.trim() || undefined
+    await register(username.value.trim(), password.value, code)
+    alert('注册成功，请登录')
+    router.replace('/login')
   } catch (e) {
-    alert(e.message || '注册失败')
+    alert(e.response?.data?.detail || '注册失败')
   } finally {
     loading.value = false
   }
 }
-
-// 设置按钮状态
-function startCountdown() {
-  countdown.value = 60
-  timer = setInterval(() => {
-    countdown.value -= 1
-    if (countdown.value <= 0) clearInterval(timer)
-  }, 1000)
-}
-
-onUnmounted(() => timer && clearInterval(timer))
 </script>
 
 <style scoped>

@@ -14,11 +14,10 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 @router.post("/register", response_model=UserResponse)
 def register(req: RegisterRequest, db: Session = Depends(get_db)):
     ok, msg, user = auth_service.register(
-        db, req.username, req.password, req.nickname)
+        db, req.username, req.password, req.nickname, req.invite_code)
     if not ok:
         raise HTTPException(400, msg)
     return user
-
 
 @router.post("/login")
 def login(req: LoginRequest, db: Session = Depends(get_db)):

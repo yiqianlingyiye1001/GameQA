@@ -8,15 +8,13 @@
       <div class="nav-right">
         <div class="normal-menu">
           <router-link to="/">首页</router-link>
-          <router-link to="/blogs">博客</router-link>
           <router-link to="/about">关于1001</router-link>
-          <router-link v-if="auth.user.isLogin && auth.user.isAdmin" to="/admin">
-            adminPanel
-          </router-link>
-          <button v-if="auth.user.isLogin" @click="onLogout">
-            登出
-          </button>
-          <router-link v-if="!auth.user.isLogin" to="/login">登录</router-link>
+          <!-- 登录后：显示抽卡 + 登出 -->
+          <router-link v-if="loggedIn" to="/gacha">抽卡</router-link>
+          <router-link v-if="isAdmin" to="/admin">管理后台</router-link>
+          <button v-if="loggedIn" @click="onLogout">登出</button>
+          <!-- 未登录：显示登录 -->
+          <router-link v-if="!loggedIn" to="/login">登录</router-link>
         </div>
 
         <div class="hamburger" @click="open = !open">
@@ -26,30 +24,43 @@
         <div class="dropdown" :class="{ hidden: !open }">
           <router-link to="/">首页</router-link>
           <router-link to="/about">关于1001</router-link>
-          <router-link v-if="auth.user.isAdmin" to="/admin">异能</router-link>
-          <button v-if="auth.user.isLogin" @click="onLogout">登出</button>
-          <router-link v-if="!auth.user.isLogin" to="/login">登录</router-link>
+          <router-link v-if="loggedIn" to="/gacha">抽卡</router-link>
+          <router-link v-if="isAdmin" to="/admin">管理后台</router-link>
+          <button v-if="loggedIn" @click="onLogout">登出</button>
+          <router-link v-if="!loggedIn" to="/login">登录</router-link>
         </div>
       </div>
     </nav>
   </header>
 </template>
-
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuth } from '@/composables/useAuth'
 
+import { ref, onMounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { getToken, clearToken, getUserRole } from '@/utils/jwtAuth'
+
+const isAdmin = ref(getUserRole() === 'admin')
+
+function refreshLogin() {
+  loggedIn.value = !!getToken()
+  isAdmin.value = getUserRole() === 'admin'
+}
 defineProps({
   visible: { type: Boolean, default: true },
 })
 
-const auth = useAuth()
 const router = useRouter()
+const route = useRoute()
 const open = ref(false)
 
+const loggedIn = ref(!!getToken())
+
+onMounted(refreshLogin)
+watch(() => route.path, refreshLogin)
+
 function onLogout() {
-  auth.user.logout()
+  clearToken()
+  loggedIn.value = false
   router.push('/login')
 }
 </script>
@@ -116,7 +127,7 @@ nav {
   margin: 0 20px;
   font-size: 18px;
   font-family: inherit;
-  
+
   border: none;
   background: none;
   padding: 0;
@@ -191,6 +202,7 @@ nav {
 
 
 @media (max-width: 800px) {
+
   /* 移动端收窄导航栏高度，给内容区留出更多可视空间；刘海屏下顶到安全区以内 */
   .app-header {
     height: calc(64px + env(safe-area-inset-top, 0px));

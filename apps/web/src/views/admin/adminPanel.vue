@@ -42,8 +42,9 @@ const title = ref("控制台");
 const route = useRoute(); // 获取当前路由
 
 const menuList = ref([
-    { id: 1, title: '控制台', path: '/admin' },
-    { id: 2, title: '博客管理', path: '/admin/adminBlog' },
+  { id: 1, title: '控制台', path: '/admin' },
+  { id: 2, title: '博客管理', path: '/admin/adminBlog' },
+  { id: 3, title: '测试管理', path: '/admin/test' },
 ])
 
 

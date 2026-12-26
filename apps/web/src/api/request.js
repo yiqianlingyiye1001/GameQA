@@ -8,7 +8,7 @@ import axios from 'axios'
 import { getToken, clearToken } from '@/utils/jwtAuth'
 
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE || '/api',
+  baseURL: import.meta.env.VITE_API_BASE || 'http://localhost:80/api',
   timeout: 10000,
 })
 
